@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliEnergy — AI-Based Energy Consumption Optimizer</title>
+  <!-- Tailwind CSS & Chart.js -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
+    .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .gradient-text { background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .alert-pulse { animation: pulse-red 1.5s infinite; }
+    @keyframes pulse-red { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- ========================================== -->
+  <!-- PAGE 1: LANDING & LOGIN PAGE               -->
+  <!-- ========================================== -->
+  <div id="page-login" class="min-h-screen flex flex-col justify-between relative p-6">
+    <header class="flex justify-between items-center max-w-7xl mx-auto w-full">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">⚡</span>
+        <span class="font-bold tracking-wide text-slate-300">IntelliEnergy OS</span>
+      </div>
+      <button onclick="toggleLoginModal(true)" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-5 py-2.5 rounded-xl shadow-lg transition flex items-center gap-2">
+        <i class="fa-solid fa-right-to-bracket"></i> Facility Manager Login
+      </button>
+    </header>
+
+    <main class="text-center my-auto py-12">
+      <div class="inline-block px-4 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-sky-400 text-sm font-medium mb-6">
+        Smart Campus Energy Management System
+      </div>
+      <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-4 gradient-text">
+        IntelliEnergy
+      </h1>
+      <p class="text-xl md:text-2xl text-slate-400 max-w-3xl mx-auto font-light leading-relaxed">
+        AI-Based Energy Consumption Optimizer
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3 text-sm text-slate-400">
+        <span class="bg-slate-800/80 px-4 py-2 rounded-lg border border-slate-700">• Smart Energy Monitoring</span>
+        <span class="bg-slate-800/80 px-4 py-2 rounded-lg border border-slate-700">• Anomaly Detection</span>
+        <span class="bg-slate-800/80 px-4 py-2 rounded-lg border border-slate-700">• Cost Optimization</span>
+        <span class="bg-slate-800/80 px-4 py-2 rounded-lg border border-slate-700">• Dynamic Cost Calculation</span>
+      </div>
+    </main>
+
+    <footer class="text-center text-xs text-slate-500 py-4">
+      Prototype Simulation • Simulated Smart Meter Data • IoT Ready Architecture
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
+      <div class="glass-card w-full max-w-md p-8 rounded-2xl shadow-2xl relative">
+        <button onclick="toggleLoginModal(false)" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+        <h2 class="text-2xl font-bold mb-2 text-white">Manager Portal</h2>
+        <p class="text-slate-400 text-sm mb-6">Enter email or phone to access VIIT Campus Dashboard.</p>
+        
+        <form onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Email / Phone Number</label>
+            <input type="text" id="login-input" required placeholder="manager@viit.edu.in or 9876543210" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Password</label>
+            <input type="password" required value="••••••••" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition">
+          </div>
+          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl transition shadow-lg mt-2">
+            Login & Access Campus
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- PAGE 2: VIIT CAMPUS BUILDINGS SELECTION    -->
+  <!-- ========================================== -->
+  <div id="page-buildings" class="hidden min-h-screen p-6 md:p-10 max-w-7xl mx-auto w-full">
+    <header class="flex justify-between items-center mb-10 pb-6 border-b border-slate-800">
+      <div>
+        <h1 class="text-3xl font-extrabold text-white flex items-center gap-3">
+          <span class="text-indigo-400">🏛️</span> VIIT Campus Buildings
+        </h1>
+        <p class="text-slate-400 text-sm mt-1">Select a building to view real-time smart meter readings, AI detection, and predictions.</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1 rounded-full font-mono hidden sm:inline-block">
+          🟢 5 Smart Meters Connected
+        </span>
+        <button onclick="handleLogout()" class="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div onclick="openBuildingDashboard('CSE Block')" class="glass-card hover:bg-slate-800/80 p-6 rounded-2xl cursor-pointer transition border border-slate-700/60 hover:border-indigo-500 group">
+        <div class="flex justify-between items-start mb-4">
+          <div class="p-3 bg-indigo-500/10 rounded-xl text-indigo-400 group-hover:scale-110 transition">
+            <i class="fa-solid fa-laptop-code text-2xl"></i>
+          </div>
+          <span class="bg-indigo-500/20 text-indigo-300 text-xs px-2.5 py-1 rounded-full font-semibold">Active</span>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-1">CSE Block</h3>
+        <p class="text-slate-400 text-xs mb-4">Computer Science & Engineering</p>
+        <div class="flex justify-between text-sm pt-4 border-t border-slate-800">
+          <span class="text-slate-400">Current Load:</span>
+          <span class="font-mono font-bold text-sky-400">25 kW</span>
+        </div>
+      </div>
+
+      <div onclick="openBuildingDashboard('ECE Block')" class="glass-card hover:bg-slate-800/80 p-6 rounded-2xl cursor-pointer transition border border-slate-700/60 hover:border-indigo-500 group">
+        <div class="flex justify-between items-start mb-4">
+          <div class="p-3 bg-cyan-500/10 rounded-xl text-cyan-400 group-hover:scale-110 transition">
+            <i class="fa-solid fa-microchip text-2xl"></i>
+          </div>
+          <span class="bg-emerald-500/20 text-emerald-300 text-xs px-2.5 py-1 rounded-full font-semibold">Normal</span>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-1">ECE Block</h3>
+        <p class="text-slate-400 text-xs mb-4">Electronics & Communication</p>
+        <div class="flex justify-between text-sm pt-4 border-t border-slate-800">
+          <span class="text-slate-400">Current Load:</span>
+          <span class="font-mono font-bold text-sky-400">22 kW</span>
+        </div>
+      </div>
+
+      <div onclick="openBuildingDashboard('Labs')" class="glass-card hover:bg-slate-800/80 p-6 rounded-2xl cursor-pointer transition border border-slate-700/60 hover:border-indigo-500 group">
+        <div class="flex justify-between items-start mb-4">
+          <div class="p-3 bg-amber-500/10 rounded-xl text-amber-400 group-hover:scale-110 transition">
+            <i class="fa-solid fa-flask text-2xl"></i>
+          </div>
+          <span class="bg-amber-500/20 text-amber-300 text-xs px-2.5 py-1 rounded-full font-semibold">High Load</span>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-1">Labs</h3>
+        <p class="text-slate-400 text-xs mb-4">Research & Practical Workshops</p>
+        <div class="flex justify-between text-sm pt-4 border-t border-slate-800">
+          <span class="text-slate-400">Current Load:</span>
+          <span class="font-mono font-bold text-sky-400">38 kW</span>
+        </div>
+      </div>
+
+      <div onclick="openBuildingDashboard('Library')" class="glass-card hover:bg-slate-800/80 p-6 rounded-2xl cursor-pointer transition border border-slate-700/60 hover:border-indigo-500 group">
+        <div class="flex justify-between items-start mb-4">
+          <div class="p-3 bg-purple-500/10 rounded-xl text-purple-400 group-hover:scale-110 transition">
+            <i class="fa-solid fa-book-open text-2xl"></i>
+          </div>
+          <span class="bg-emerald-500/20 text-emerald-300 text-xs px-2.5 py-1 rounded-full font-semibold">Optimal</span>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-1">Library</h3>
+        <p class="text-slate-400 text-xs mb-4">Central Knowledge Repository</p>
+        <div class="flex justify-between text-sm pt-4 border-t border-slate-800">
+          <span class="text-slate-400">Current Load:</span>
+          <span class="font-mono font-bold text-sky-400">14 kW</span>
+        </div>
+      </div>
+
+      <div onclick="openBuildingDashboard('Hostel')" class="glass-card hover:bg-slate-800/80 p-6 rounded-2xl cursor-pointer transition border border-slate-700/60 hover:border-indigo-500 group">
+        <div class="flex justify-between items-start mb-4">
+          <div class="p-3 bg-rose-500/10 rounded-xl text-rose-400 group-hover:scale-110 transition">
+            <i class="fa-solid fa-bed text-2xl"></i>
+          </div>
+          <span class="bg-emerald-500/20 text-emerald-300 text-xs px-2.5 py-1 rounded-full font-semibold">Normal</span>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-1">Hostel</h3>
+        <p class="text-slate-400 text-xs mb-4">Student Residential Quarters</p>
+        <div class="flex justify-between text-sm pt-4 border-t border-slate-800">
+          <span class="text-slate-400">Current Load:</span>
+          <span class="font-mono font-bold text-sky-400">18 kW</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- PAGE 3: BUILDING DETAILED AI DASHBOARD     -->
+  <!-- ========================================== -->
+  <div id="page-dashboard" class="hidden min-h-screen p-4 md:p-8 max-w-7xl mx-auto w-full space-y-6">
+    
+    <!-- Dashboard Top Header & Nav -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-4 border-b border-slate-800">
+      <div class="flex items-center gap-4">
+        <button onclick="showPage('buildings')" class="p-2.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <div>
+          <h1 id="selected-building-title" class="text-3xl font-extrabold text-white">CSE Block</h1>
+          <p class="text-xs text-slate-400 flex items-center gap-2 mt-0.5">
+            <span>📍 VIIT Campus Meter #402</span> • <span class="text-emerald-400">Live IoT Telemetry Active</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 bg-slate-900/90 border border-slate-700 p-2 rounded-xl">
+          <span class="text-xs font-semibold text-slate-400 px-2">Judge Demo Trigger:</span>
+          <button id="toggle-anomaly-btn" onclick="toggleAnomalyScenario()" class="bg-rose-600/20 text-rose-300 border border-rose-500/40 hover:bg-rose-600 hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-bolt"></i> Inject 45 kW Spike
+          </button>
+        </div>
+
+        <button onclick="handleLogout()" class="bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
+    </div>
+
+    <!-- Smart Meter Live Metrics -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div class="glass-card p-4 rounded-xl border border-slate-800">
+        <div class="text-slate-400 text-xs font-medium">Date</div>
+        <div id="meta-date" class="text-sm font-bold text-white mt-1">12-Aug-2026</div>
+      </div>
+      <div class="glass-card p-4 rounded-xl border border-slate-800">
+        <div class="text-slate-400 text-xs font-medium">Time</div>
+        <div id="meta-time" class="text-sm font-bold text-white mt-1">10:00 AM</div>
+      </div>
+      <div class="glass-card p-4 rounded-xl border border-slate-800">
+        <div class="text-slate-400 text-xs font-medium">Power</div>
+        <div id="meta-power" class="text-lg font-bold text-sky-400 mt-0.5">25 kW</div>
+      </div>
+      <div class="glass-card p-4 rounded-xl border border-slate-800">
+        <div class="text-slate-400 text-xs font-medium">Energy Consumed</div>
+        <div id="meta-energy" class="text-lg font-bold text-indigo-400 mt-0.5">18.4 kWh</div>
+      </div>
+      <div class="glass-card p-4 rounded-xl border border-slate-800">
+        <div class="text-slate-400 text-xs font-medium">Temperature</div>
+        <div id="meta-temp" class="text-lg font-bold text-amber-400 mt-0.5">32°C</div>
+      </div>
+      <div class="glass-card p-4 rounded-xl border border-slate-800">
+        <div class="text-slate-400 text-xs font-medium">Occupancy</div>
+        <div id="meta-occupancy" class="text-lg font-bold text-emerald-400 mt-0.5">420 People</div>
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- Graph & Insights (2 Cols) -->
+      <div class="lg:col-span-2 space-y-6">
+        
+        <div class="glass-card p-6 rounded-2xl border border-slate-800">
+          <div class="flex justify-between items-center mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-white">Consumption & Load Trend</h2>
+              <p class="text-xs text-slate-400">Historical sequence vs current incoming readings</p>
+            </div>
+            <span class="text-xs bg-slate-800 text-slate-300 px-3 py-1 rounded-full font-mono">Tariff: ₹8 / kWh</span>
+          </div>
+          <div class="h-64">
+            <canvas id="consumptionChart"></canvas>
+          </div>
+        </div>
+
+        <div id="ai-insight-box" class="glass-card p-6 rounded-2xl border border-slate-800 transition-all duration-300">
+          <div class="flex items-center gap-3 mb-3">
+            <span id="ai-status-badge" class="bg-emerald-500/20 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full border border-emerald-500/30">
+              🟢 Normal Operating Pattern
+            </span>
+            <span class="text-xs text-slate-400">AI Analytics Engine v2.4</span>
+          </div>
+
+          <p id="ai-analysis-text" class="text-slate-300 text-sm leading-relaxed mb-4">
+            Building operating within standard parameters based on current weather (32°C) and occupancy (420 people).
+          </p>
+
+          <div id="ai-recommendation-card" class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 flex items-start gap-3">
+            <span class="text-xl">💡</span>
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-400 mb-0.5">AI Recommendation</div>
+              <div id="ai-recommendation-text" class="text-sm text-slate-200">
+                Maintain standard thermostat setpoint at 24°C across all floors.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Escalation Alerts & DYNAMIC FINANCIAL OVERVIEW -->
+      <div class="space-y-6">
+        
+        <!-- ALERT ESCALATION LEVELS -->
+        <div class="glass-card p-6 rounded-2xl border border-slate-800">
+          <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4 flex items-center justify-between">
+            <span>Escalation Alert Levels</span>
+            <i class="fa-solid fa-bell text-indigo-400"></i>
+          </h2>
+
+          <div class="space-y-3">
+            <div id="alert-step-1" class="p-3 rounded-xl border border-slate-800 bg-slate-900/50 flex items-center justify-between transition">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center font-bold text-xs">1</div>
+                <div>
+                  <div class="text-xs font-bold text-white">Dashboard Notification</div>
+                  <div class="text-[11px] text-slate-400">Logged in system & sent to UI</div>
+                </div>
+              </div>
+              <span id="badge-step-1" class="text-xs text-slate-500">Standby</span>
+            </div>
+
+            <div id="alert-step-2" class="p-3 rounded-xl border border-slate-800 bg-slate-900/50 flex items-center justify-between transition">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold text-xs">2</div>
+                <div>
+                  <div class="text-xs font-bold text-white">Manager Audio Alarm</div>
+                  <div class="text-[11px] text-slate-400">Push notification to Phone/PC</div>
+                </div>
+              </div>
+              <span id="badge-step-2" class="text-xs text-slate-500">Inactive</span>
+            </div>
+
+            <div id="alert-step-3" class="p-3 rounded-xl border border-slate-800 bg-slate-900/50 flex items-center justify-between transition">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center font-bold text-xs">3</div>
+                <div>
+                  <div class="text-xs font-bold text-white">Facility Room Siren</div>
+                  <div class="text-[11px] text-slate-400">Physical buzzer & auto shutdown</div>
+                </div>
+              </div>
+              <span id="badge-step-3" class="text-xs text-slate-500">Disarmed</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ENHANCED DYNAMIC FINANCIAL OVERVIEW CARD -->
+        <div class="glass-card p-6 rounded-2xl border border-slate-800 space-y-4">
+          <div class="flex justify-between items-center">
+            <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider">Financial Overview</h2>
+            <span class="text-[10px] bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded font-mono">₹8 / kWh</span>
+          </div>
+          
+          <!-- Live Rate / Cost per Hour -->
+          <div class="flex justify-between items-baseline border-b border-slate-800 pb-2.5">
+            <span class="text-xs text-slate-400">Current Run Rate (per hr)</span>
+            <span id="calc-hourly-cost" class="text-sm font-bold font-mono text-sky-300">₹200 / hr</span>
+          </div>
+
+          <!-- Monthly Estimated Cost -->
+          <div class="flex justify-between items-baseline border-b border-slate-800 pb-3">
+            <span class="text-sm text-slate-300 font-semibold">Estimated Monthly Cost</span>
+            <span id="calc-cost" class="text-2xl font-black text-white">₹3,24,000</span>
+          </div>
+
+          <!-- Dynamic Spike Loss / Extra Cost Warning (Shown in Spike state) -->
+          <div id="spike-cost-container" class="hidden bg-rose-950/40 border border-rose-500/30 p-3 rounded-xl space-y-1">
+            <div class="text-xs font-bold text-rose-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-triangle-exclamation"></i> High Load Wastage Rate
+            </div>
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-300">Extra Spike Cost:</span>
+              <span id="calc-spike-extra" class="font-bold font-mono text-rose-300">+₹160 / hr</span>
+            </div>
+          </div>
+
+          <!-- Potential Savings -->
+          <div class="flex justify-between items-baseline pt-1">
+            <span id="calc-saving-label" class="text-xs text-slate-300 font-semibold">Potential Monthly Saving</span>
+            <span id="calc-saving" class="text-lg font-bold text-emerald-400">₹32,400</span>
+          </div>
+        </div>
+
+        <!-- Peak Demand & Tomorrow Forecast -->
+        <div class="glass-card p-6 rounded-2xl border border-slate-800 space-y-4">
+          <div>
+            <div class="text-xs font-semibold text-slate-400 uppercase">⚡ Peak Demand Detected</div>
+            <div id="peak-demand-text" class="text-lg font-bold text-amber-400 mt-1">42 kW at 12:00 PM</div>
+            <div class="text-xs text-slate-400 mt-1">Peak window observed between 11 AM – 1 PM</div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800">
+            <div class="text-xs font-semibold text-slate-400 uppercase">🔮 Tomorrow's Forecast</div>
+            <div class="flex justify-between items-baseline mt-1">
+              <span class="text-sm text-slate-300">Expected Consumption</span>
+              <span id="forecast-value" class="text-lg font-bold text-indigo-400">1,350 kWh</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ========================================== -->
+  <!-- JAVASCRIPT ARCHITECTURE WITH CALCULATIONS  -->
+  <!-- ========================================== -->
+  <script>
+    // System State
+    const state = {
+      currentPage: 'login',
+      selectedBuilding: 'CSE Block',
+      isAnomalyActive: false,
+      user: null,
+      chartInstance: null
+    };
+
+    // Tariff constant (₹8 per kWh)
+    const TARIFF_PER_KWH = 8;
+
+    // Building Data Models
+    const buildingData = {
+      'CSE Block': {
+        date: '12-Aug-2026', time: '10:00 AM', power: 25, energy: 18.4, temp: '32°C', occupancy: 420,
+        normalSeries: [18, 20, 22, 21, 23], peakDemand: '42 kW at 12:00 PM', forecastKWh: 1350
+      },
+      'ECE Block': {
+        date: '12-Aug-2026', time: '10:00 AM', power: 22, energy: 16.1, temp: '31°C', occupancy: 380,
+        normalSeries: [15, 17, 19, 20, 22], peakDemand: '38 kW at 01:00 PM', forecastKWh: 1180
+      },
+      'Labs': {
+        date: '12-Aug-2026', time: '10:00 AM', power: 38, energy: 29.2, temp: '28°C', occupancy: 210,
+        normalSeries: [28, 30, 35, 33, 38], peakDemand: '55 kW at 02:00 PM', forecastKWh: 1820
+      },
+      'Library': {
+        date: '12-Aug-2026', time: '10:00 AM', power: 14, energy: 10.5, temp: '26°C', occupancy: 150,
+        normalSeries: [10, 11, 13, 12, 14], peakDemand: '22 kW at 11:00 AM', forecastKWh: 850
+      },
+      'Hostel': {
+        date: '12-Aug-2026', time: '10:00 AM', power: 18, energy: 14.8, temp: '30°C', occupancy: 510,
+        normalSeries: [12, 14, 15, 16, 18], peakDemand: '30 kW at 09:00 PM', forecastKWh: 1050
+      }
+    };
+
+    // Navigation Router
+    function showPage(pageId) {
+      document.getElementById('page-login').classList.add('hidden');
+      document.getElementById('page-buildings').classList.add('hidden');
+      document.getElementById('page-dashboard').classList.add('hidden');
+
+      state.currentPage = pageId;
+      document.getElementById(`page-${pageId}`).classList.remove('hidden');
+    }
+
+    // Modal Control
+    function toggleLoginModal(show) {
+      const modal = document.getElementById('login-modal');
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    // Login Form Handler
+    function handleLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById('login-input').value;
+      state.user = input;
+      toggleLoginModal(false);
+      showPage('buildings');
+    }
+
+    // Logout Handler
+    function handleLogout() {
+      state.user = null;
+      state.isAnomalyActive = false;
+      const loginInput = document.getElementById('login-input');
+      if (loginInput) loginInput.value = '';
+      showPage('login');
+    }
+
+    // Open Selected Building Dashboard
+    function openBuildingDashboard(buildingName) {
+      state.selectedBuilding = buildingName;
+      state.isAnomalyActive = false;
+      
+      document.getElementById('selected-building-title').innerText = buildingName;
+      updateDashboardData();
+      showPage('dashboard');
+      initChart();
+    }
+
+    // Financial Calculation Logic
+    function calculateFinancials(basePowerKW, forecastDailyKWh, isSpike) {
+      const activePowerKW = isSpike ? 45 : basePowerKW;
+      
+      // Hourly run cost = Active kW * Tariff (₹8)
+      const hourlyCost = activePowerKW * TARIFF_PER_KWH;
+      
+      // Daily estimated kWh based on forecast (adjusted higher if spike occurs)
+      const activeDailyKWh = isSpike ? (forecastDailyKWh * 1.6) : forecastDailyKWh;
+      const dailyCost = activeDailyKWh * TARIFF_PER_KWH;
+      const monthlyCost = dailyCost * 30;
+
+      // Anomaly / High Load Excess Cost Calculation
+      const baseHourlyCost = basePowerKW * TARIFF_PER_KWH;
+      const hourlySpikeExtra = hourlyCost - baseHourlyCost;
+      const monthlyExtraWastage = (activeDailyKWh - forecastDailyKWh) * TARIFF_PER_KWH * 30;
+
+      // AI Savings Potential (10% under normal mode, or direct recovery of wastage in spike mode)
+      const monthlySavings = isSpike ? monthlyExtraWastage : (monthlyCost * 0.10);
+
+      return {
+        hourlyCost: Math.round(hourlyCost),
+        monthlyCost: Math.round(monthlyCost),
+        hourlySpikeExtra: Math.round(hourlySpikeExtra),
+        monthlyExtraWastage: Math.round(monthlyExtraWastage),
+        monthlySavings: Math.round(monthlySavings)
+      };
+    }
+
+    // Populate Dynamic Metrics & Calculations
+    function updateDashboardData() {
+      const b = buildingData[state.selectedBuilding];
+
+      document.getElementById('meta-date').innerText = b.date;
+      document.getElementById('meta-time').innerText = b.time;
+      document.getElementById('meta-temp').innerText = b.temp;
+      document.getElementById('meta-occupancy').innerText = `${b.occupancy} People`;
+      document.getElementById('peak-demand-text').innerText = b.peakDemand;
+      document.getElementById('forecast-value').innerText = `${b.forecastKWh.toLocaleString()} kWh`;
+
+      // Perform Dynamic Financial Overview Calculations
+      const fin = calculateFinancials(b.power, b.forecastKWh, state.isAnomalyActive);
+
+      document.getElementById('calc-hourly-cost').innerText = `₹${fin.hourlyCost.toLocaleString('en-IN')} / hr`;
+      document.getElementById('calc-cost').innerText = `₹${fin.monthlyCost.toLocaleString('en-IN')}`;
+      document.getElementById('calc-saving').innerText = `₹${fin.monthlySavings.toLocaleString('en-IN')}`;
+
+      const spikeContainer = document.getElementById('spike-cost-container');
+
+      if (!state.isAnomalyActive) {
+        document.getElementById('meta-power').innerText = `${b.power} kW`;
+        document.getElementById('meta-energy').innerText = `${b.energy} kWh`;
+
+        // Hide Spike Excess Container
+        spikeContainer.classList.add('hidden');
+        document.getElementById('calc-saving-label').innerText = "Potential Monthly Saving (10% AI)";
+
+        // Normal AI UI State
+        document.getElementById('ai-insight-box').className = "glass-card p-6 rounded-2xl border border-slate-800 transition-all duration-300";
+        document.getElementById('ai-status-badge').className = "bg-emerald-500/20 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full border border-emerald-500/30";
+        document.getElementById('ai-status-badge').innerText = "🟢 Normal Operating Pattern";
+        document.getElementById('ai-analysis-text').innerText = `${state.selectedBuilding} is operating normally with expected power draw (${b.power} kW) matching temperature (${b.temp}) and occupancy (${b.occupancy}).`;
+        document.getElementById('ai-recommendation-text').innerText = "Maintain standard HVAC and lighting schedule. No action required.";
+
+        resetEscalationAlerts();
+      } else {
+        // ANOMALY ACTIVE STATE (45 kW Spike)
+        document.getElementById('meta-power').innerText = "45 kW 🚨";
+        document.getElementById('meta-energy').innerText = "32.1 kWh";
+
+        // Show Spike Excess Cost Container
+        spikeContainer.classList.remove('hidden');
+        document.getElementById('calc-spike-extra').innerText = `+₹${fin.hourlySpikeExtra} / hr (+₹${fin.monthlyExtraWastage.toLocaleString('en-IN')}/mo)`;
+        document.getElementById('calc-saving-label').innerText = "Savings by Mitigating Spike";
+
+        document.getElementById('ai-insight-box').className = "glass-card p-6 rounded-2xl border border-rose-500/60 bg-rose-950/20 transition-all duration-300 alert-pulse";
+        document.getElementById('ai-status-badge').className = "bg-rose-500/20 text-rose-300 text-xs font-bold px-3 py-1 rounded-full border border-rose-500/40";
+        document.getElementById('ai-status-badge').innerText = "🚨 Abnormal Energy Consumption Detected";
+        document.getElementById('ai-analysis-text').innerText = `CRITICAL: ${state.selectedBuilding} is consuming 45 kW (₹${fin.hourlyCost}/hr). Power spike is 80%+ higher than baseline, adding ~₹${fin.hourlySpikeExtra}/hr in unnecessary cost.`;
+        document.getElementById('ai-recommendation-text').innerText = "Reduce unnecessary lighting and HVAC usage in low-occupancy areas immediately to prevent excess electricity bills.";
+
+        triggerEscalationAlerts();
+      }
+    }
+
+    // Toggle Anomaly Scenario (Spike Power to 45 kW)
+    function toggleAnomalyScenario() {
+      state.isAnomalyActive = !state.isAnomalyActive;
+      
+      const btn = document.getElementById('toggle-anomaly-btn');
+      if (state.isAnomalyActive) {
+        btn.innerHTML = `<i class="fa-solid fa-rotate-left"></i> Reset to Normal`;
+        btn.className = "bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600 hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5";
+      } else {
+        btn.innerHTML = `<i class="fa-solid fa-bolt"></i> Inject 45 kW Spike`;
+        btn.className = "bg-rose-600/20 text-rose-300 border border-rose-500/40 hover:bg-rose-600 hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5";
+      }
+
+      updateDashboardData();
+      initChart();
+    }
+
+    // Alert Level Escalation Visuals
+    function resetEscalationAlerts() {
+      document.getElementById('alert-step-1').className = "p-3 rounded-xl border border-slate-800 bg-slate-900/50 flex items-center justify-between";
+      document.getElementById('badge-step-1').className = "text-xs text-slate-500";
+      document.getElementById('badge-step-1').innerText = "Standby";
+
+      document.getElementById('alert-step-2').className = "p-3 rounded-xl border border-slate-800 bg-slate-900/50 flex items-center justify-between";
+      document.getElementById('badge-step-2').className = "text-xs text-slate-500";
+      document.getElementById('badge-step-2').innerText = "Inactive";
+
+      document.getElementById('alert-step-3').className = "p-3 rounded-xl border border-slate-800 bg-slate-900/50 flex items-center justify-between";
+      document.getElementById('badge-step-3').className = "text-xs text-slate-500";
+      document.getElementById('badge-step-3').innerText = "Disarmed";
+    }
+
+    function triggerEscalationAlerts() {
+      document.getElementById('alert-step-1').className = "p-3 rounded-xl border border-sky-500/50 bg-sky-950/30 flex items-center justify-between";
+      document.getElementById('badge-step-1').className = "text-xs text-sky-400 font-bold";
+      document.getElementById('badge-step-1').innerText = "🔔 Notified";
+
+      document.getElementById('alert-step-2').className = "p-3 rounded-xl border border-amber-500/50 bg-amber-950/30 flex items-center justify-between";
+      document.getElementById('badge-step-2').className = "text-xs text-amber-400 font-bold";
+      document.getElementById('badge-step-2').innerText = "⏰ Alarm Active";
+
+      document.getElementById('alert-step-3').className = "p-3 rounded-xl border border-rose-500/50 bg-rose-950/40 flex items-center justify-between alert-pulse";
+      document.getElementById('badge-step-3').className = "text-xs text-rose-400 font-extrabold";
+      document.getElementById('badge-step-3').innerText = "🚨 ROOM SIREN ENGAGED";
+    }
+
+    // Chart.js Rendering Logic
+    function initChart() {
+      const ctx = document.getElementById('consumptionChart').getContext('2d');
+      const b = buildingData[state.selectedBuilding];
+
+      let seriesData = [...b.normalSeries];
+      let labels = ['8 AM', '8:30 AM', '9 AM', '9:30 AM', '10 AM'];
+
+      if (state.isAnomalyActive) {
+        seriesData.push(45);
+        labels.push('NOW (Spike)');
+      }
+
+      if (state.chartInstance) {
+        state.chartInstance.destroy();
+      }
+
+      state.chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Power Demand (kW)',
+            data: seriesData,
+            borderColor: state.isAnomalyActive ? '#f43f5e' : '#38bdf8',
+            backgroundColor: state.isAnomalyActive ? 'rgba(244, 63, 94, 0.15)' : 'rgba(56, 189, 248, 0.15)',
+            fill: true,
+            tension: 0.3,
+            borderWidth: 3,
+            pointBackgroundColor: state.isAnomalyActive ? '#f43f5e' : '#38bdf8',
+            pointRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } },
+            y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
